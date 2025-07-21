@@ -12,7 +12,7 @@ obj-m := kexec_mod.o
 obj-m += arch/$(ARCH)/
 kexec_mod-y := kexec_drv.o kexec_compat.o kexec.o
 
-ccflags-y := -I$(src)/ -fno-unwind-tables -fno-asynchronous-unwind-tables
+ccflags-y := -I$(src)/ -fno-unwind-tables -fno-asynchronous-unwind-tables -Wno-unused-function
 
 clean-dirs += orig
 

@@ -3,7 +3,8 @@
 #include <linux/version.h>
 #include <linux/module.h>
 #undef  module_init
-#define module_init(initfn) __attribute__((unused)) static int initfn(void);
+#define module_init(initfn)
+#undef pr_fmt
 
 #include "orig/kexec.c"
 
