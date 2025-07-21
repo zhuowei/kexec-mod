@@ -32,10 +32,8 @@
  * flat identity mapping.
  */
 SYM_CODE_START(__cpu_soft_restart)
-	/* Clear sctlr_el1 flags. */
-	mrs	x12, sctlr_el1
-	ldr	x13, =SCTLR_ELx_FLAGS
-	bic	x12, x12, x13
+	/* Android common kernel 5.10 - https://source.chromium.org/chromiumos/_/chromium/chromiumos/third_party/kernel/+/3ff725056233f7360d8d24e2ccfbf0433eb7ac61 */
+	mov_q	x12, INIT_SCTLR_EL1_MMU_OFF
 	msr	sctlr_el1, x12
 	isb
 

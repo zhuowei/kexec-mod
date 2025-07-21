@@ -25,6 +25,7 @@
 static void (*cpu_do_switch_mm_ptr)(unsigned long, struct mm_struct *);
 static void (*__flush_dcache_area_ptr)(void *, size_t);
 static void (*__hyp_set_vectors_ptr)(phys_addr_t);
+static void *ksym(const char *name);
 
 void cpu_do_switch_mm(unsigned long pgd_phys, struct mm_struct *mm)
 {
@@ -94,7 +95,7 @@ static int __init_cpu_boot_mode(void)
 	 * Our approach is to decode the address to __boot_mode_cpu from the instructions
 	 * of set_cpu_boot_mode_flag which is exported and references __boot_mode_cpu.
 	 */
-	u32 *set_cpu_boot_mode_flag_ptr = (void *)kallsyms_lookup_name("set_cpu_boot_mode_flag");
+	u32 *set_cpu_boot_mode_flag_ptr = ksym("set_cpu_boot_mode_flag");
 	void *page = (void *) (((u64)set_cpu_boot_mode_flag_ptr) & ~0xFFF);
 	u16 lo = (set_cpu_boot_mode_flag_ptr[0] >> 29) & 0x3;
 	u16 hi = (set_cpu_boot_mode_flag_ptr[0] >> 4) & 0xFFFF;
@@ -159,14 +160,21 @@ static void __init_mm(void)
 	init_mm.pgd = phys_to_virt(val);
 }
 
+static unsigned long (*ptr_kallsyms_lookup_name)(const char *name);
 
 static void *ksym(const char *name)
 {
-	return (void *) kallsyms_lookup_name(name);
+	return (void *) ptr_kallsyms_lookup_name(name);
 }
+
+#include "../../find_kallsyms.c"
 
 int machine_kexec_compat_load(int detect_el2, int shim_hyp)
 {
+	ptr_kallsyms_lookup_name = find_kallsyms_lookup_name();
+	if (!ptr_kallsyms_lookup_name) {
+		return -ENOENT;
+	}
 	if (!(cpu_do_switch_mm_ptr = ksym("cpu_do_switch_mm"))
 	    || !(__flush_dcache_area_ptr = ksym("__flush_dcache_area")))
 		return -ENOENT;

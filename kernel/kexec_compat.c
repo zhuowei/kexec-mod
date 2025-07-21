@@ -85,13 +85,18 @@ void crash_update_vmcoreinfo_safecopy(void *ptr)
 {}
 #endif
 
+static unsigned long (*ptr_kallsyms_lookup_name)(const char *name);
+
 static void *ksym(const char *name)
 {
-	return (void *)kallsyms_lookup_name(name);
+	return (void *)ptr_kallsyms_lookup_name(name);
 }
+
+#include "find_kallsyms.c"
 
 int kexec_compat_load()
 {
+	ptr_kallsyms_lookup_name = find_kallsyms_lookup_name();
 	if (!(machine_shutdown_ptr = ksym("machine_shutdown"))
 	    || !(migrate_to_reboot_cpu_ptr = ksym("migrate_to_reboot_cpu"))
 	    || !(kernel_restart_prepare_ptr = ksym("kernel_restart_prepare"))

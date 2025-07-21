@@ -86,9 +86,24 @@ void kexec_idmap_setup(void)
 	}
 }
 
+/* https://github.com/torvalds/linux/blob/69973b830859bc6529a7a0468ba0d80ee5117826/arch/arm64/include/asm/mmu_context.h#L42C1-L51C2 */
+
+/*
+ * Set TTBR0 to empty_zero_page. No translations will be possible via TTBR0.
+ */
+static inline void stupid_cpu_set_reserved_ttbr0(void)
+{
+	unsigned long ttbr = virt_to_phys(empty_zero_page);
+
+	write_sysreg(ttbr, ttbr0_el1);
+	isb();
+}
+
 void kexec_idmap_install(void)
 {
-	cpu_set_reserved_ttbr0();
+	// https://source.chromium.org/chromiumos/_/chromium/chromiumos/third_party/kernel/+/8e6bcc566400170162d4765b0056e80df2a753bc
+	// cpu_set_reserved_ttbr0();
+	stupid_cpu_set_reserved_ttbr0();
 	flush_tlb_all();
 	cpu_set_idmap_tcr_t0sz();
 
